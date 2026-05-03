@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TRAC Funding Finder</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy: #0d1f35;
+    --navy-mid: #1a3350;
+    --navy-light: #254668;
+    --gold: #c9973a;
+    --gold-light: #e8b95a;
+    --gold-pale: #fdf6e8;
+    --cream: #f8f5f0;
+    --white: #ffffff;
+    --text: #0d1f35;
+    --text-muted: #4a6080;
+    --text-light: #7a94b0;
+    --border: rgba(13,31,53,0.10);
+    --border-strong: rgba(13,31,53,0.20);
+    --green: #1a7a4a; --green-bg: #e6f4ed;
+    --red: #a33030; --red-bg: #faeaea;
+    --amber: #7a5a10; --amber-bg: #fef6e4;
+    --blue: #1a3fa3; --blue-bg: #e8f0fb;
+    --radius: 10px; --radius-lg: 16px;
+    --shadow: 0 2px 16px rgba(13,31,53,0.07);
+    --shadow-lg: 0 8px 36px rgba(13,31,53,0.13);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  header { background: var(--navy); padding: 0 2rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 20px rgba(0,0,0,0.3); }
+  .header-inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 62px; }
+  .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .logo-mark { width: 34px; height: 34px; background: var(--gold); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 17px; color: var(--navy); flex-shrink: 0; }
+  .logo-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .logo-title { font-family: 'Playfair Display', serif; font-size: 17px; color: var(--white); }
+  .logo-sub { font-size: 10px; color: var(--gold-light); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500; }
+  .header-actions { display: flex; align-items: center; gap: 10px; }
+  .bm-btn { font-size: 13px; color: var(--gold-light); cursor: pointer; padding: 6px 14px; border: 1px solid rgba(201,151,58,0.35); border-radius: 999px; background: none; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+  .bm-btn:hover { background: rgba(201,151,58,0.1); }
+  .export-btn { font-size: 13px; font-family: 'DM Sans', sans-serif; color: var(--navy); background: var(--gold); border: none; border-radius: 999px; padding: 7px 18px; cursor: pointer; font-weight: 500; transition: all 0.2s; }
+  .export-btn:hover { background: var(--gold-light); }
+
+  /* HERO */
+  .hero { background: var(--navy); padding: 2.75rem 2rem 2.25rem; border-bottom: 3px solid var(--gold); }
+  .hero-inner { max-width: 1180px; margin: 0 auto; }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(26px, 3.5vw, 40px); color: var(--white); line-height: 1.15; margin-bottom: 6px; }
+  .hero h1 em { color: var(--gold-light); font-style: italic; }
+  .hero p { font-size: 14px; color: rgba(255,255,255,0.55); margin-bottom: 1.5rem; max-width: 560px; line-height: 1.65; }
+  .trac-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .trac-tag { font-size: 12px; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(201,151,58,0.4); color: var(--gold-light); font-weight: 500; }
+  .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .search-wrap { position: relative; flex: 1; min-width: 200px; }
+  .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.3); font-size: 15px; pointer-events: none; }
+  .search-row input { width: 100%; padding: 11px 14px 11px 40px; border-radius: var(--radius); border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.08); color: var(--white); font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none; transition: border 0.2s; }
+  .search-row input::placeholder { color: rgba(255,255,255,0.3); }
+  .search-row input:focus { border-color: var(--gold); }
+  #zipInput { max-width: 140px; padding-left: 14px; }
+  .zip-search-btn { padding: 11px 18px; border-radius: var(--radius); border: 1px solid var(--gold); background: var(--gold); color: var(--navy); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background 0.2s; }
+  .zip-search-btn:hover { background: var(--gold-light); border-color: var(--gold-light); }
+  #zipStatus { margin-top: 8px; font-size: 13px; color: rgba(255,255,255,0.65); min-height: 20px; }
+
+  /* MAIN */
+  .main { max-width: 1180px; margin: 0 auto; padding: 1.75rem 2rem; display: grid; grid-template-columns: 230px 1fr; gap: 1.75rem; align-items: start; }
+
+  /* SIDEBAR */
+  .sidebar { position: sticky; top: 72px; display: flex; flex-direction: column; gap: 12px; }
+  .sidebar-card { background: var(--white); border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 1.1rem 1.15rem; box-shadow: var(--shadow); }
+  .sidebar-title { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-light); margin-bottom: 10px; }
+  .filter-group { display: flex; flex-direction: column; gap: 4px; }
+  .f-btn { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: var(--radius); border: 1px solid transparent; background: none; cursor: pointer; font-size: 13px; font-family: 'DM Sans', sans-serif; color: var(--text-muted); text-align: left; transition: all 0.14s; width: 100%; }
+  .f-btn:hover { background: var(--cream); color: var(--text); }
+  .f-btn.active { background: var(--navy); color: var(--white); }
+  .f-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .f-count { margin-left: auto; font-size: 11px; opacity: 0.55; }
+  .bm-panel { background: var(--gold-pale); border: 1px solid rgba(201,151,58,0.3); border-radius: var(--radius-lg); padding: 1.1rem 1.15rem; display: none; }
+  .bm-panel.open { display: block; }
+  .bm-panel-hdr { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .bm-panel-hdr button { background: none; border: none; cursor: pointer; font-size: 12px; color: var(--text-muted); font-family: 'DM Sans', sans-serif; }
+  .bm-item { font-size: 12px; color: var(--text); padding: 6px 0; border-bottom: 1px solid rgba(201,151,58,0.2); display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; line-height: 1.4; }
+  .bm-item:last-child { border-bottom: none; }
+  .unbm { background: none; border: none; cursor: pointer; color: var(--gold); font-size: 15px; flex-shrink: 0; }
+  .bm-empty { font-size: 12px; color: var(--text-muted); font-style: italic; }
+
+  /* RESULTS */
+  .results-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px; }
+  .results-count { font-size: 13px; color: var(--text-muted); }
+  .sort-sel { font-size: 13px; font-family: 'DM Sans', sans-serif; padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--white); color: var(--text); cursor: pointer; outline: none; }
+
+  /* CARD */
+  .card { background: var(--white); border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 1.2rem 1.4rem; margin-bottom: 12px; box-shadow: var(--shadow); transition: box-shadow 0.2s, border-color 0.2s; }
+  .card:hover { box-shadow: var(--shadow-lg); border-color: rgba(13,31,53,0.18); }
+  .card.bookmarked { border-left: 3px solid var(--gold); }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 5px; }
+  .card-name { font-size: 15px; font-weight: 600; color: var(--navy); line-height: 1.3; flex: 1; }
+  .card-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+  .card-amount { font-size: 12px; font-weight: 600; color: var(--green); background: var(--green-bg); padding: 3px 11px; border-radius: 999px; white-space: nowrap; }
+  .bm-toggle { background: none; border: none; cursor: pointer; font-size: 19px; color: #ccc; transition: color 0.2s; line-height: 1; }
+  .bm-toggle.on { color: var(--gold); }
+  .card-desc { font-size: 13px; color: var(--text-muted); line-height: 1.65; margin-bottom: 11px; }
+
+  /* DATES */
+  .dates-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 11px; }
+  .dpill { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 4px 11px; border-radius: 999px; letter-spacing: 0.01em; }
+  .dpill .dd { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+  .dpill.open { background: var(--green-bg); color: var(--green); }
+  .dpill.closed { background: var(--red-bg); color: var(--red); }
+  .dpill.upcoming { background: var(--amber-bg); color: var(--amber); }
+  .dpill.rolling { background: var(--blue-bg); color: var(--blue); }
+
+  /* TAGS */
+  .tags-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 11px; }
+  .tag { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 999px; }
+  .tg-grant { background: #eeeeff; color: #3333aa; }
+  .tg-partner { background: #e6f1fb; color: #0c447c; }
+  .tg-charity { background: #faeeda; color: #633806; }
+  .tg-foundation { background: #f3ebfb; color: #5a1a9a; }
+  .tg-faith { background: #e1f5ee; color: #085041; }
+  .tg-youth { background: #fdf0e6; color: #7a3a10; }
+  .tg-camp { background: #e8f5f0; color: #1a5a40; }
+  .tg-foster { background: #fce8f3; color: #8a1a55; }
+  .tg-federal { background: #f0f0f0; color: #444; }
+  .tg-national { background: #f5f5f5; color: #666; }
+  .tg-match { background: var(--green-bg); color: var(--green); }
+  .tg-atrisk { background: #fff0e6; color: #7a3500; }
+
+  .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .cov-note { font-size: 11px; color: var(--text-light); }
+  .card-actions { display: flex; gap: 7px; }
+  .btn-s { font-size: 12px; font-family: 'DM Sans', sans-serif; padding: 6px 14px; border-radius: var(--radius); border: 1px solid var(--border-strong); background: var(--white); color: var(--text); cursor: pointer; text-decoration: none; display: inline-block; font-weight: 500; transition: all 0.14s; }
+  .btn-s:hover { background: var(--cream); }
+  .btn-s.pri { background: var(--navy); color: var(--white); border-color: var(--navy); }
+  .btn-s.pri:hover { background: var(--navy-mid); }
+
+  .empty { text-align: center; padding: 4rem 2rem; color: var(--text-muted); }
+  .empty h3 { font-size: 17px; margin-bottom: 6px; color: var(--text); }
+
+  /* MODAL */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(13,31,53,0.5); z-index: 300; align-items: center; justify-content: center; padding: 1rem; }
+  .overlay.open { display: flex; }
+  .modal { background: var(--white); border-radius: var(--radius-lg); padding: 2rem; max-width: 520px; width: 100%; box-shadow: var(--shadow-lg); }
+  .modal h3 { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--navy); margin-bottom: 6px; }
+  .modal p { font-size: 13px; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.6; }
+  .export-list { max-height: 260px; overflow-y: auto; margin-bottom: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius); }
+  .exp-item { font-size: 12px; padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text); line-height: 1.5; }
+  .exp-item:last-child { border-bottom: none; }
+  .exp-item strong { font-size: 13px; display: block; color: var(--navy); margin-bottom: 2px; }
+  .modal-btns { display: flex; gap: 10px; justify-content: flex-end; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 720px) {
+    .main { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+    #zipInput { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-mark">T</div>
+      <div class="logo-text">
+        <span class="logo-title">TRAC Funding Finder</span>
+        <span class="logo-sub">Teen Reach Adventure Camp</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="bm-btn" id="bmCountBtn" onclick="toggleBmPanel()">&#9733; 0 saved</button>
+      <button class="export-btn" onclick="openExport()">Export list</button>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Funding for <em>Teen Reach</em><br>Adventure Camps nationwide.</h1>
+    <p>Curated grants, partners, foundations & charities matched to TRAC's mission — 3-day adventure camps for at-risk middle schoolers across all US chapters.</p>
+    <div class="trac-tags">
+      <span class="trac-tag">&#9679; 3-Day Adventure Camp</span>
+      <span class="trac-tag">&#9679; Ages 11–14</span>
+      <span class="trac-tag">&#9679; Faith-Based</span>
+      <span class="trac-tag">&#9679; At-Risk · Foster Care · Low-Income</span>
+      <span class="trac-tag">&#9679; 501(c)(3) National Org</span>
+    </div>
+    <div class="search-row">
+      <div class="search-wrap">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="kwInput" placeholder="Search by name, keyword, focus area..." oninput="render()" />
+      </div>
+      <input type="text" id="zipInput" placeholder="&#128205; Zip code" maxlength="5" onkeydown="if(event.key==='Enter')searchZip()" style="max-width:140px;" />
+      <button onclick="searchZip()" class="zip-search-btn" id="zipSearchBtn">Search zip</button>
+    </div>
+    <div id="zipStatus"></div>
+    <div id="aiSearchStatus" style="display:none;margin-top:10px;"></div>
+    <div id="saveSearchBar" style="display:none;margin-top:10px;align-items:center;gap:8px;flex-wrap:wrap;">
+      <input type="text" id="chapterName" placeholder="Chapter name (optional, e.g. TRAC Memphis)" style="padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;min-width:240px;flex:1;" />
+      <button onclick="saveSearch()" id="saveSearchBtn" style="padding:8px 18px;border-radius:8px;border:1px solid #c9973a;background:transparent;color:#e8b95a;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all 0.2s;" onmouseover="this.style.background='rgba(201,151,58,0.15)'" onmouseout="this.style.background='transparent'">&#9733; Save this search</button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <aside class="sidebar">
+    <div class="bm-panel" id="bmPanel">
+      <div class="bm-panel-hdr"><span>&#9733; Saved funders</span><button onclick="toggleBmPanel()">Close</button></div>
+      <div id="bmList"></div>
+    </div>
+    <div class="sidebar-card" id="savedSearchesCard" style="display:none;">
+      <div class="sidebar-title">Saved searches</div>
+      <div id="savedSearchesList"></div>
+    </div>
+    <div class="sidebar-card">
+      <div class="sidebar-title">Funder type</div>
+      <div class="filter-group">
+        <button class="f-btn active" onclick="setFilter('type','all',this)"><span class="f-dot" style="background:#888"></span>All types<span class="f-count" id="cnt-all"></span></button>
+        <button class="f-btn" onclick="setFilter('type','grant',this)"><span class="f-dot" style="background:#3333aa"></span>Grants<span class="f-count" id="cnt-grant"></span></button>
+        <button class="f-btn" onclick="setFilter('type','foundation',this)"><span class="f-dot" style="background:#5a1a9a"></span>Foundations<span class="f-count" id="cnt-foundation"></span></button>
+        <button class="f-btn" onclick="setFilter('type','partner',this)"><span class="f-dot" style="background:#0c447c"></span>Local partners<span class="f-count" id="cnt-partner"></span></button>
+        <button class="f-btn" onclick="setFilter('type','charity',this)"><span class="f-dot" style="background:#633806"></span>Charities<span class="f-count" id="cnt-charity"></span></button>
+      </div>
+    </div>
+    <div class="sidebar-card">
+      <div class="sidebar-title">Focus area</div>
+      <div class="filter-group">
+        <button class="f-btn" onclick="setFilter('tag','camp',this)"><span class="f-dot" style="background:#1a5a40"></span>Camp / outdoor</button>
+        <button class="f-btn" onclick="setFilter('tag','faith',this)"><span class="f-dot" style="background:#085041"></span>Faith-aligned</button>
+        <button class="f-btn" onclick="setFilter('tag','foster',this)"><span class="f-dot" style="background:#8a1a55"></span>Foster care</button>
+        <button class="f-btn" onclick="setFilter('tag','atrisk',this)"><span class="f-dot" style="background:#7a3500"></span>At-risk youth</button>
+        <button class="f-btn" onclick="setFilter('tag','federal',this)"><span class="f-dot" style="background:#444"></span>Federal</button>
+      </div>
+    </div>
+    <div class="sidebar-card">
+      <div class="sidebar-title">Application status</div>
+      <div class="filter-group">
+        <button class="f-btn" onclick="setFilter('status','open',this)"><span class="f-dot" style="background:#1a7a4a"></span>Open now</button>
+        <button class="f-btn" onclick="setFilter('status','upcoming',this)"><span class="f-dot" style="background:#7a5a10"></span>Opening soon</button>
+        <button class="f-btn" onclick="setFilter('status','rolling',this)"><span class="f-dot" style="background:#1a3fa3"></span>Rolling / ongoing</button>
+        <button class="f-btn" onclick="setFilter('status','closed',this)"><span class="f-dot" style="background:#a33030"></span>Closed — watch for next</button>
+      </div>
+    </div>
+    <div class="sidebar-card">
+      <div class="sidebar-title">Coverage</div>
+      <div class="filter-group">
+        <button class="f-btn" onclick="setFilter('cov','national',this)"><span class="f-dot" style="background:#888"></span>Nationwide</button>
+        <button class="f-btn" onclick="setFilter('cov','regional',this)"><span class="f-dot" style="background:#0c447c"></span>Regional / local</button>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="results-bar">
+      <div class="results-count" id="resCnt"></div>
+      <select class="sort-sel" id="sortSel" onchange="render()">
+        <option value="default">Sort: Best match</option>
+        <option value="deadline">Sort: Deadline soonest</option>
+        <option value="amount">Sort: Amount (est. high)</option>
+        <option value="name">Sort: Name A–Z</option>
+      </select>
+    </div>
+    <div id="aiResultsSection" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div style="font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-light);">&#10024; AI-found local funders for <span id="aiLocationLabel"></span></div>
+        <button onclick="clearAiResults()" style="font-size:12px;color:var(--text-light);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">Clear</button>
+      </div>
+      <div id="aiResults"></div>
+      <div style="height:1px;background:var(--border);margin:1.5rem 0;"></div>
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-light);margin-bottom:10px;">National &amp; pre-loaded funders</div>
+    </div>
+    <div id="results"></div>
+  </main>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="overlay" id="exportOverlay">
+  <div class="modal">
+    <h3>Export saved funders</h3>
+    <p>Your bookmarked funders are listed below. Click "Copy to clipboard" to paste into an email, proposal, or document.</p>
+    <div class="export-list" id="exportList"></div>
+    <div class="modal-btns">
+      <button class="btn-s" onclick="closeExport()">Cancel</button>
+      <button class="btn-s pri" id="copyBtn" onclick="doCopy()">Copy to clipboard</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TODAY = new Date();
+
+const FUNDERS = [
+  // ── FEDERAL GRANTS ──────────────────────────────────────────────
+  {
+    id:1, name:"OJJDP — Office of Juvenile Justice & Delinquency Prevention",
+    type:"grant", tags:["federal","atrisk","youth"],
+    amount:"Up to $1M+", amountNum:1000000,
+    desc:"Federal grants for at-risk and justice-involved youth programs. Funds mentoring, intervention, and prevention. TRAC's 3-day camp model aligns well with their experiential intervention approach. Chapters can apply individually or as national org.",
+    appOpen:"2025-03-01", appClose:"2025-09-30", rolling:false,
+    url:"https://ojjdp.gov/grants/", coverage:"federal"
+  },
+  {
+    id:2, name:"SAMHSA — Behavioral Health Grants for Youth",
+    type:"grant", tags:["federal","atrisk","youth"],
+    amount:"$100K–$2M+", amountNum:500000,
+    desc:"Multiple grant streams for behavioral health, trauma recovery, and substance abuse prevention for youth. At-risk middle schoolers in low-income situations are a top priority population. Camp-based safe environments are fundable models.",
+    rolling:true,
+    url:"https://www.samhsa.gov/grants", coverage:"federal"
+  },
+  {
+    id:3, name:"HUD Community Development Block Grant (CDBG)",
+    type:"grant", tags:["federal","atrisk"],
+    amount:"Varies by jurisdiction", amountNum:50000,
+    desc:"Administered locally by city and county governments. Each TRAC chapter should contact their local HUD office or city government. Ideal for chapters in lower-income or underserved zip codes. Funds youth programming and safe spaces.",
+    appOpen:"2025-10-01", appClose:"2026-01-31", rolling:false,
+    url:"https://www.hud.gov/program_offices/comm_planning/cdbg", coverage:"federal"
+  },
+  {
+    id:4, name:"ACF Children's Bureau — Faith & Community-Based Grants",
+    type:"grant", tags:["federal","faith","foster","atrisk"],
+    amount:"$200K–$3M", amountNum:500000,
+    desc:"Administration for Children & Families funds faith- and community-based orgs serving children in foster care and at-risk youth. Explicitly open to faith-based 501(c)(3)s. Strong match for TRAC's foster care and at-risk populations.",
+    appOpen:"2025-06-01", appClose:"2025-10-15", rolling:false,
+    url:"https://acf.gov/cb/grants", coverage:"federal"
+  },
+  {
+    id:5, name:"AmeriCorps National Service Grants",
+    type:"grant", tags:["federal","youth","camp"],
+    amount:"Volunteers + living stipends", amountNum:75000,
+    desc:"Provides trained AmeriCorps volunteers to serve as camp staff and youth mentors. Can dramatically expand TRAC camp capacity at low cost. National org status helps chapters apply under one umbrella agreement.",
+    appOpen:"2025-09-01", appClose:"2025-11-30", rolling:false,
+    url:"https://americorps.gov", coverage:"federal"
+  },
+
+  // ── CAMP-SPECIFIC GRANTS ─────────────────────────────────────────
+  {
+    id:6, name:"ACA / SMBC — Camp-School Partnership Grant",
+    type:"grant", tags:["camp","youth","atrisk"],
+    amount:"$15K–$50K per camp", amountNum:35000,
+    desc:"American Camp Association + SMBC Global Foundation. Funds camps partnering with schools or community orgs to serve underserved youth. TRAC's 3-day format meets their minimum. Priority states include FL, TX, CA, NC, NY, NJ, AZ — where TRAC chapters may operate. Each chapter can apply.",
+    appOpen:"2025-03-03", appClose:"2025-06-30", rolling:false,
+    url:"https://www.acacamps.org/research/special-projects/camp-school-partnerships-project/2025-2026-grant-application", coverage:"national"
+  },
+  {
+    id:7, name:"The Felix Organization — Beyond Camp Grants",
+    type:"charity", tags:["camp","foster","youth"],
+    amount:"Campership scholarships", amountNum:10000,
+    desc:"Specifically funds camp experiences for youth in foster care. TRAC chapters can apply to send foster youth campers at no cost. Portal reopens January 2026 after hitting 2025 capacity. Perfect alignment with TRAC's foster care population.",
+    appOpen:"2026-01-01", appClose:"2026-06-30", rolling:false,
+    url:"https://www.thefelixorganization.org/beyondcamp", coverage:"national"
+  },
+  {
+    id:8, name:"National Recreation Foundation — Special & Outdoor Grants",
+    type:"foundation", tags:["camp","youth","atrisk"],
+    amount:"$15K–$100K", amountNum:60000,
+    desc:"Awards $2.7M+ annually to youth outdoor recreation programs. TRAC's adventure camp model serving low-income, at-risk middle schoolers is a strong match. Note: NRF does not accept unsolicited proposals — build visibility by attending sector events or connecting with trustees.",
+    rolling:false, appOpen:null, appClose:null,
+    url:"https://www.nationalrecreationfoundation.org/our-grants/", coverage:"national"
+  },
+
+  // ── FAITH-ALIGNED FUNDERS ────────────────────────────────────────
+  {
+    id:9, name:"Maclellan Family Foundations",
+    type:"foundation", tags:["faith","youth","atrisk"],
+    amount:"$10K–$250K", amountNum:100000,
+    desc:"One of the top Christian foundation funders in the US. Supports evangelism, discipleship, and serving vulnerable youth. TRAC's biblical hope approach and at-risk population are a strong fit. Requires letter of inquiry before full application. All US chapters eligible.",
+    appOpen:"2025-01-15", appClose:"2025-10-31", rolling:false,
+    url:"https://maclellan.net", coverage:"national"
+  },
+  {
+    id:10, name:"Lilly Endowment — Youth & Faith Programs",
+    type:"foundation", tags:["faith","youth","camp"],
+    amount:"$50K–$1M+", amountNum:250000,
+    desc:"Largest faith-friendly funder in the US. Strong track record with Christian nonprofits. Supports transformative youth experiences and faith development. National org status and multi-chapter reach strengthen TRAC's application narrative.",
+    appOpen:"2025-03-01", appClose:"2025-10-01", rolling:false,
+    url:"https://lillyendowment.org", coverage:"national"
+  },
+  {
+    id:11, name:"John Templeton Foundation",
+    type:"foundation", tags:["faith","youth"],
+    amount:"$100K–$2M", amountNum:500000,
+    desc:"Funds programs at the intersection of spiritual growth, human flourishing, and measurable outcomes. TRAC's transformation-focused camp model with trackable youth outcomes is attractive to Templeton. LOIs reviewed quarterly.",
+    appOpen:"2025-01-01", appClose:"2025-12-31", rolling:false,
+    url:"https://www.templeton.org", coverage:"national"
+  },
+  {
+    id:12, name:"Servant Foundation (formerly NCF)",
+    type:"charity", tags:["faith","youth","camp"],
+    amount:"Project-based", amountNum:25000,
+    desc:"Funds Christian ministry organizations serving vulnerable populations. Donor-advised model — connect with faith community donors who use NCF/Servant to direct funds. Excellent vehicle for major gifts from Christian donors to TRAC chapters.",
+    rolling:true,
+    url:"https://www.servantfoundation.org", coverage:"national"
+  },
+  {
+    id:13, name:"George & Sarah Buchanan Foundation",
+    type:"foundation", tags:["faith","atrisk","youth"],
+    amount:"Project grants", amountNum:20000,
+    desc:"Specifically funds faith-based initiatives for at-risk youth and military families. TRAC's biblical hope mission for at-risk middle schoolers matches their stated priorities. Partners with established 501(c)(3) organizations.",
+    rolling:true,
+    url:"https://www.instrumentl.com/browse-grants/faith-based-grants", coverage:"national"
+  },
+  {
+    id:14, name:"PEF Religious Mission & Ministry Grant",
+    type:"grant", tags:["faith","youth"],
+    amount:"$5K–$50K", amountNum:20000,
+    desc:"Supports faith-based programs addressing spiritual needs through direct human services. Discipleship, pastoral care, and camp ministry qualify. Each TRAC chapter can apply independently. Complete eligibility quiz before applying.",
+    rolling:true,
+    url:"https://www.instrumentl.com/browse-grants/faith-based-grants", coverage:"national"
+  },
+
+  // ── FOSTER CARE SPECIFIC ─────────────────────────────────────────
+  {
+    id:15, name:"Foster Youth Mentoring Act Grants (2026)",
+    type:"grant", tags:["federal","foster","youth"],
+    amount:"Up to $50M national pool", amountNum:250000,
+    desc:"Newly authorized federal program (HR 4769, 2025) funding mentoring and enrichment programs for foster youth. TRAC's camp model serving foster youth is directly fundable. Applications expected to open FY2026. TRAC's national structure positions it well.",
+    appOpen:"2026-01-01", appClose:"2026-06-30", rolling:false,
+    url:"https://www.congress.gov/bill/119th-congress/house-bill/4769/text", coverage:"federal"
+  },
+  {
+    id:16, name:"ACF Title IV-E Prevention Program — Foster Care",
+    type:"grant", tags:["federal","foster","atrisk"],
+    amount:"State-administered", amountNum:100000,
+    desc:"Funds prevention services for youth at risk of entering foster care. Each state administers its own allocation — TRAC chapters should contact their state's child welfare agency. Faith-based orgs are explicitly eligible contractors.",
+    rolling:true,
+    url:"https://acf.gov/cb/grants", coverage:"federal"
+  },
+  {
+    id:17, name:"GrantWatch Foster Care Funding Pool",
+    type:"foundation", tags:["foster","youth","atrisk"],
+    amount:"$2K–$75K per grant", amountNum:30000,
+    desc:"Aggregated database of 900+ active grants for foster care orgs. Includes grants up to $50K for nonprofits serving foster youth in camps and enrichment programs. Use as a research tool — TRAC chapters can find state-specific opportunities here.",
+    rolling:true,
+    url:"https://www.grantwatch.com/grantnews/navigating-independence-foster-care-grants/", coverage:"national"
+  },
+
+  // ── NATIONAL CORPORATE & MAJOR FUNDERS ──────────────────────────
+  {
+    id:18, name:"Walmart Foundation — Community & Youth Grants",
+    type:"foundation", tags:["youth","atrisk"],
+    amount:"$25K–$250K", amountNum:75000,
+    desc:"Funds nonprofits addressing youth development, hunger, and economic opportunity. Chapters near Walmart stores are especially well-positioned to apply locally. Two grant cycles per year through United Way or direct application.",
+    appOpen:"2025-07-01", appClose:"2025-09-30", rolling:false,
+    url:"https://walmart.org", coverage:"national"
+  },
+  {
+    id:19, name:"Dollar General Literacy Foundation",
+    type:"foundation", tags:["youth","atrisk"],
+    amount:"$1K–$100K", amountNum:20000,
+    desc:"Strong presence in rural and underserved communities where TRAC chapters operate. Funds youth education and enrichment for low-income populations. Chapters within Dollar General's footprint have strong competitive positioning.",
+    appOpen:"2025-04-01", appClose:"2025-07-01", rolling:false,
+    url:"https://www.dgliteracy.org", coverage:"national"
+  },
+  {
+    id:20, name:"Target Circle Community Giving",
+    type:"foundation", tags:["youth","atrisk"],
+    amount:"$1K–$10K per chapter", amountNum:5000,
+    desc:"Local Target stores grant to community nonprofits quarterly. Each TRAC chapter can apply to their nearest Target store. Strong fit for chapters in suburban areas. Low barrier to entry, good for smaller chapters.",
+    rolling:true,
+    url:"https://corporate.target.com/sustainability-governance/our-commitments/target-circle-community-giving", coverage:"national"
+  },
+  {
+    id:21, name:"Saucony Run for Good Foundation",
+    type:"foundation", tags:["camp","youth","atrisk"],
+    amount:"$500–$5K", amountNum:3000,
+    desc:"Funds youth physical fitness and outdoor programs for underserved youth. TRAC's adventure camp activities align well. Great starter grant for newer chapters building their funding track record.",
+    rolling:true,
+    url:"https://www.saucony.com/en/run-for-good/", coverage:"national"
+  },
+
+  // ── LOCAL / REGIONAL PARTNERS (Tampa Bay flagship) ──────────────
+  {
+    id:22, name:"United Way Suncoast (Tampa Bay)",
+    type:"partner", tags:["atrisk","youth","local"],
+    amount:"$5K–$100K+", amountNum:40000,
+    desc:"Tampa Bay's largest nonprofit funder. Youth development and at-risk youth tracks align with TRAC. Other chapters should contact their local United Way affiliate — over 1,100 United Ways exist nationwide, all with similar grant programs.",
+    appOpen:"2025-04-01", appClose:"2025-06-30", rolling:false,
+    url:"https://www.unitedwaysuncoast.org", coverage:"regional"
+  },
+  {
+    id:23, name:"Community Foundation of Tampa Bay",
+    type:"foundation", tags:["youth","atrisk","local"],
+    amount:"$5K–$75K", amountNum:30000,
+    desc:"Manages competitive grants and donor-advised funds. Youth development is a priority. All TRAC chapters should identify and connect with their local community foundation — nearly every metro area has one.",
+    appOpen:"2025-08-01", appClose:"2025-10-15", rolling:false,
+    url:"https://cftampabay.org", coverage:"regional"
+  },
+  {
+    id:24, name:"Allegany Franciscan Ministries (Tampa Bay)",
+    type:"foundation", tags:["faith","youth","atrisk","local"],
+    amount:"$10K–$100K", amountNum:50000,
+    desc:"Faith-rooted foundation funding underserved youth in the Tampa Bay region. Particularly responsive to trauma-informed, faith-based programs for vulnerable youth. Very strong alignment with TRAC's mission and population.",
+    appOpen:"2025-06-01", appClose:"2025-08-31", rolling:false,
+    url:"https://alleganyfranciscan.org", coverage:"regional"
+  },
+  {
+    id:25, name:"Hillsborough County Children's Services Council",
+    type:"partner", tags:["youth","atrisk","local"],
+    amount:"Significant multi-year", amountNum:75000,
+    desc:"Government-funded competitive grants for youth-serving nonprofits in Hillsborough County, FL. Measurable outcomes required. Each TRAC chapter should identify their county's equivalent children's services or youth commission.",
+    appOpen:"2025-07-01", appClose:"2025-09-15", rolling:false,
+    url:"https://www.hcflgov.net", coverage:"regional"
+  },
+  {
+    id:26, name:"Vinik Family Foundation (Tampa Bay)",
+    type:"foundation", tags:["youth","atrisk","local"],
+    amount:"$10K–$150K", amountNum:60000,
+    desc:"Tampa Bay Lightning owner's foundation. Focused on education and youth development in Hillsborough County. High-impact local funder with interest in underserved middle school youth.",
+    appOpen:"2025-01-15", appClose:"2025-04-15", rolling:false,
+    url:"https://www.vinikfamilyfoundation.org", coverage:"regional"
+  },
+  {
+    id:27, name:"Raymond James Charitable Foundation (Tampa Bay)",
+    type:"foundation", tags:["youth","atrisk","local"],
+    amount:"$5K–$50K", amountNum:20000,
+    desc:"St. Petersburg-based corporate foundation. Funds youth development and social services in Tampa Bay. TRAC chapters in other cities should look for equivalent corporate foundations from major regional employers.",
+    appOpen:"2025-09-01", appClose:"2025-11-15", rolling:false,
+    url:"https://www.raymondjames.com", coverage:"regional"
+  },
+  {
+    id:28, name:"Florida Blue Foundation (Florida chapters)",
+    type:"foundation", tags:["youth","atrisk","local"],
+    amount:"$25K–$500K", amountNum:150000,
+    desc:"Statewide Blue Cross Blue Shield foundation focused on health equity and mental health for underserved youth. TRAC's trauma-informed camp environment is a strong fit. Florida TRAC chapters are prioritized.",
+    appOpen:"2025-10-01", appClose:"2026-01-15", rolling:false,
+    url:"https://www.floridablue.com/foundation", coverage:"regional"
+  },
+  {
+    id:29, name:"Local Church Partnership Network",
+    type:"partner", tags:["faith","local","camp"],
+    amount:"Varies widely", amountNum:5000,
+    desc:"TRAC chapters nationwide should cultivate relationships with large local churches (1,000+ members). Many have missions or community funds specifically for faith-aligned youth programs. Relationship-based giving; no formal application required.",
+    rolling:true,
+    url:null, coverage:"regional"
+  },
+];
+
+const ZIP_REGIONS = {
+  tampa:       ["33601","33602","33603","33604","33605","33606","33607","33608","33609","33610","33611","33612","33613","33614","33615","33616","33617","33618","33619","33620","33621","33629","33634","33635","33637","33647"],
+  hillsborough:["33510","33511","33527","33534","33547","33548","33549","33556","33558","33559","33563","33565","33566","33567","33569","33570","33572","33573","33578","33579","33584","33586","33592","33594","33596","33598"],
+  stpete:      ["33701","33702","33703","33704","33705","33706","33707","33708","33709","33710","33711","33712","33713","33714","33715","33716"],
+  clearwater:  ["33755","33756","33759","33760","33761","33762","33763","33764","33765","33766","33767"],
+  pinellas:    ["33755","33756","33759","33760","33761","33762","33763","33764","33765","33766","33767","33701","33702","33703","33704","33705","33706","33707","33708","33709","33710","33711","33712","33713","33714","33715","33716"],
+};
+const REGIONAL_ZIP_KEYS = ["tampa","hillsborough","stpete","clearwater","pinellas"];
+const COV_LABELS = { federal:"Nationwide (federal)", national:"Nationwide", regional:"Regional / local" };
+
+let activeType='all', activeTag=null, activeStatus=null, activeCov=null;
+let activeZip='', activeRegion=null;
+let bookmarks = JSON.parse(localStorage.getItem('trac_bm_v2')||'[]');
+let typeBtnActive=null, tagBtnActive=null, statusBtnActive=null, covBtnActive=null;
+
+function saveBm(){ localStorage.setItem('trac_bm_v2', JSON.stringify(bookmarks)); }
+
+function toggleBm(id){
+  bookmarks = bookmarks.includes(id) ? bookmarks.filter(b=>b!==id) : [...bookmarks, id];
+  saveBm(); render(); renderBmPanel(); updateBmCount();
+}
+function updateBmCount(){ document.getElementById('bmCountBtn').textContent = `★ ${bookmarks.length} saved`; }
+function toggleBmPanel(){ document.getElementById('bmPanel').classList.toggle('open'); renderBmPanel(); }
+function renderBmPanel(){
+  const el = document.getElementById('bmList');
+  if(!bookmarks.length){ el.innerHTML='<div class="bm-empty">Click ★ on any card to save a funder.</div>'; return; }
+  el.innerHTML = bookmarks.map(id=>{
+    const f=FUNDERS.find(f=>f.id===id); if(!f) return '';
+    return `<div class="bm-item"><span>${f.name}</span><button class="unbm" onclick="toggleBm(${id})" title="Remove">★</button></div>`;
+  }).join('');
+}
+
+function getStatus(f){
+  if(f.rolling) return 'rolling';
+  const close = f.appClose ? new Date(f.appClose) : null;
+  const open  = f.appOpen  ? new Date(f.appOpen)  : null;
+  if(!close) return 'rolling';
+  if(close < TODAY) return 'closed';
+  if(open && open > TODAY) return 'upcoming';
+  return 'open';
+}
+
+function fmtDate(str){ return new Date(str).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+
+function datePills(f){
+  const s = getStatus(f);
+  if(f.rolling) return `<div class="dpill rolling"><span class="dd"></span>Rolling / ongoing</div>`;
+  if(s==='closed') return `<div class="dpill closed"><span class="dd"></span>Closed ${f.appClose?fmtDate(f.appClose):''} — watch for next cycle</div>`;
+  if(s==='upcoming') return `
+    ${f.appOpen?`<div class="dpill upcoming"><span class="dd"></span>Opens ${fmtDate(f.appOpen)}</div>`:''}
+    ${f.appClose?`<div class="dpill upcoming"><span class="dd"></span>Closes ${fmtDate(f.appClose)}</div>`:''}`;
+  if(s==='open') return `
+    ${f.appOpen?`<div class="dpill open"><span class="dd"></span>Opened ${fmtDate(f.appOpen)}</div>`:''}
+    ${f.appClose?`<div class="dpill open"><span class="dd"></span>Closes ${fmtDate(f.appClose)}</div>`:''}`;
+  return `<div class="dpill rolling"><span class="dd"></span>See website for dates</div>`;
+}
+
+function getRegionForZip(zip){
+  for(const [k,zips] of Object.entries(ZIP_REGIONS)){
+    if(zips.includes(zip)) return k;
+  }
+  return null;
+}
+
+function searchZip(){
+  handleZip();
+  const zip = document.getElementById('zipInput').value.trim();
+  if(zip.length === 5 && /^\d{5}$/.test(zip)){
+    runAiSearch(zip);
+  }
+}
+
+let aiResults = [];
+let currentAiZip = '';
+
+async function resolveZipToLocation(zip){
+  try {
+    const res = await fetch(`https://api.zippopotam.us/us/${zip}`);
+    if(!res.ok) return null;
+    const data = await res.json();
+    const place = data.places[0];
+    return {
+      city: place['place name'],
+      state: place['state'],
+      stateAbbr: place['state abbreviation'],
+      county: place['place name'],
+      zip
+    };
+  } catch(e){ return null; }
+}
+
+async function runAiSearch(zip){
+  const cached = getCachedAiResults(zip);
+  if(cached){
+    aiResults = cached;
+    currentAiZip = zip;
+    renderAiResults();
+    return;
+  }
+
+  const statusEl = document.getElementById('aiSearchStatus');
+  const btn = document.getElementById('zipSearchBtn');
+  btn.textContent = 'Searching...';
+  btn.disabled = true;
+  btn.style.opacity = '0.7';
+  statusEl.style.display = 'block';
+  statusEl.innerHTML = `<div style="display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.7);font-size:13px;"><div style="width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#e8b95a;border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0;"></div>Finding local funders for zip ${zip}...</div>`;
+
+  const loc = await resolveZipToLocation(zip);
+  const locationStr = loc ? `${loc.city}, ${loc.state} (${loc.stateAbbr}) zip ${zip}` : `zip code ${zip}`;
+
+  if(loc){
+    document.getElementById('aiLocationLabel').textContent = `${loc.city}, ${loc.stateAbbr} (${zip})`;
+  } else {
+    document.getElementById('aiLocationLabel').textContent = zip;
+  }
+
+  const prompt = `You are a nonprofit funding researcher. Find real, currently active funding opportunities specifically for Teen Reach Adventure Camp (TRAC) — a nationally registered 501(c)(3) running 3-day adventure camps for at-risk middle schoolers (ages 11-14), including foster care youth, homeless youth, and low-income families. TRAC is faith-based and serves multiple chapters across the US.
+
+Find local and regional funding opportunities for a TRAC chapter located in: ${locationStr}
+
+Search for:
+1. Local community foundations in that city/county/state
+2. State government youth or child welfare grants
+3. Regional United Way affiliate grant programs  
+4. Corporate foundations with presence in that region
+5. Local faith-based funders or church networks
+6. Any city/county children's services grants
+
+Return ONLY a JSON array (no markdown, no explanation) with 6-10 funders. Each object must have these exact fields:
+{
+  "name": "Full official funder name",
+  "type": "grant" | "foundation" | "partner" | "charity",
+  "amount": "Estimated grant range as string e.g. $5K-$50K",
+  "desc": "2-3 sentence description explaining why this is a good fit for TRAC specifically in this location",
+  "appOpen": "YYYY-MM-DD or null",
+  "appClose": "YYYY-MM-DD or null",
+  "rolling": true or false,
+  "url": "Official website URL or null",
+  "tags": ["array", "of", "relevant", "tags from: faith, camp, foster, atrisk, youth, federal, local"]
+}
+
+Only include real organizations you are confident exist. Do not invent funders.`;
+
+  try {
+    const res = await fetch('/api/claude-search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ zip, city: loc?.city, state: loc?.state, stateAbbr: loc?.stateAbbr })
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    const parsed = data.funders || [];
+
+    aiResults = parsed.map((f, i) => ({ ...f, id: 'ai_' + zip + '_' + i, coverage: 'regional', aiGenerated: true }));
+    currentAiZip = zip;
+    setCachedAiResults(zip, aiResults);
+    renderAiResults();
+
+    statusEl.style.display = 'none';
+    document.getElementById('aiResultsSection').style.display = 'block';
+  } catch(e){
+    statusEl.innerHTML = `<div style="color:#e8b95a;font-size:13px;">&#9888; ${e.message}</div>`;
+  }
+
+  btn.textContent = 'Search zip';
+  btn.disabled = false;
+  btn.style.opacity = '1';
+}
+
+function getCachedAiResults(zip){
+  try {
+    const raw = localStorage.getItem('trac_ai_' + zip);
+    if(!raw) return null;
+    const {results, ts} = JSON.parse(raw);
+    const age = Date.now() - ts;
+    if(age > 7 * 24 * 60 * 60 * 1000) return null; // expire after 7 days
+    return results;
+  } catch(e){ return null; }
+}
+
+function setCachedAiResults(zip, results){
+  try {
+    localStorage.setItem('trac_ai_' + zip, JSON.stringify({ results, ts: Date.now() }));
+  } catch(e){}
+}
+
+function clearAiResults(){
+  aiResults = [];
+  currentAiZip = '';
+  document.getElementById('aiResultsSection').style.display = 'none';
+  document.getElementById('aiResults').innerHTML = '';
+}
+
+function renderAiResults(){
+  const container = document.getElementById('aiResults');
+  const section = document.getElementById('aiResultsSection');
+  if(!aiResults.length){ section.style.display='none'; return; }
+  section.style.display = 'block';
+  const typeLabels = {grant:'Grant',foundation:'Foundation',partner:'Local partner',charity:'Charity'};
+  container.innerHTML = aiResults.map(f => {
+    const bm = bookmarks.includes(f.id);
+    const s = getAiStatus(f);
+    return `
+    <div class="card${bm?' bookmarked':''}" style="border-left:3px solid #c9973a;">
+      <div style="font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#c9973a;margin-bottom:6px;">&#10024; AI-found local funder</div>
+      <div class="card-top">
+        <div class="card-name">${f.name}</div>
+        <div class="card-right">
+          <div class="card-amount">${f.amount}</div>
+          <button class="bm-toggle${bm?' on':''}" onclick="toggleBm('${f.id}')" title="Save funder">★</button>
+        </div>
+      </div>
+      <div class="card-desc">${f.desc}</div>
+      <div class="dates-row">${aiDatePills(f)}</div>
+      <div class="tags-row">
+        <span class="tag tg-${f.type||'foundation'}">${typeLabels[f.type]||'Foundation'}</span>
+        ${(f.tags||[]).includes('faith')?'<span class="tag tg-faith">Faith-aligned</span>':''}
+        ${(f.tags||[]).includes('camp')?'<span class="tag tg-camp">Camp / outdoor</span>':''}
+        ${(f.tags||[]).includes('foster')?'<span class="tag tg-foster">Foster care</span>':''}
+        ${(f.tags||[]).includes('atrisk')?'<span class="tag tg-atrisk">At-risk youth</span>':''}
+        <span class="tag tg-match">Local to your area</span>
+      </div>
+      <div class="card-footer">
+        <div class="cov-note">&#127760; Regional / local</div>
+        <div class="card-actions">
+          ${f.url?`<a class="btn-s" href="${f.url}" target="_blank" rel="noopener">Visit website</a>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function getAiStatus(f){
+  if(f.rolling) return 'rolling';
+  const close = f.appClose ? new Date(f.appClose) : null;
+  const open  = f.appOpen  ? new Date(f.appOpen)  : null;
+  if(!close) return 'rolling';
+  if(close < TODAY) return 'closed';
+  if(open && open > TODAY) return 'upcoming';
+  return 'open';
+}
+
+function aiDatePills(f){
+  const s = getAiStatus(f);
+  if(f.rolling) return `<div class="dpill rolling"><span class="dd"></span>Rolling / ongoing</div>`;
+  if(s==='closed') return `<div class="dpill closed"><span class="dd"></span>Closed — check next cycle</div>`;
+  if(s==='upcoming') return `${f.appOpen?`<div class="dpill upcoming"><span class="dd"></span>Opens ${fmtDate(f.appOpen)}</div>`:''} ${f.appClose?`<div class="dpill upcoming"><span class="dd"></span>Closes ${fmtDate(f.appClose)}</div>`:''}`;
+  if(s==='open') return `${f.appOpen?`<div class="dpill open"><span class="dd"></span>Opened ${fmtDate(f.appOpen)}</div>`:''} ${f.appClose?`<div class="dpill open"><span class="dd"></span>Closes ${fmtDate(f.appClose)}</div>`:''}`;
+  return `<div class="dpill rolling"><span class="dd"></span>See website for dates</div>`;
+}
+
+function saveSearch(){
+  const zip = activeZip;
+  if(!zip){ return; }
+  const name = document.getElementById('chapterName').value.trim() || ('Search — ' + zip);
+  const saved = JSON.parse(localStorage.getItem('trac_searches_v1')||'[]');
+  const entry = { zip, name, date: new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}), region: activeRegion, hasAiResults: aiResults.length > 0 };
+  const exists = saved.findIndex(s=>s.zip===zip);
+  if(exists>=0) saved[exists]=entry; else saved.unshift(entry);
+  localStorage.setItem('trac_searches_v1', JSON.stringify(saved.slice(0,20)));
+  const btn = document.getElementById('saveSearchBtn');
+  btn.textContent = '✓ Saved!';
+  btn.style.color = '#9FE1CB';
+  btn.style.borderColor = '#9FE1CB';
+  setTimeout(()=>{ btn.textContent = '★ Save this search'; btn.style.color='#e8b95a'; btn.style.borderColor='#c9973a'; }, 2200);
+  renderSavedSearches();
+}
+
+function renderSavedSearches(){
+  const saved = JSON.parse(localStorage.getItem('trac_searches_v1')||'[]');
+  const card = document.getElementById('savedSearchesCard');
+  const list = document.getElementById('savedSearchesList');
+  if(!saved.length){ card.style.display='none'; return; }
+  card.style.display='block';
+  list.innerHTML = saved.map((s,i)=>`
+    <div style="padding:7px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:6px;">
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:13px;font-weight:500;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name}</div>
+        <div style="font-size:11px;color:var(--text-light);">${s.zip} &middot; ${s.date}${s.hasAiResults?' &middot; <span style=\'color:#c9973a;\'>✦ AI results</span>':''}</div>
+      </div>
+      <div style="display:flex;gap:4px;flex-shrink:0;">
+        <button onclick="loadSearch('${s.zip}')" style="font-size:11px;padding:3px 8px;border:1px solid var(--border-strong);border-radius:6px;background:none;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text-muted);">Load</button>
+        <button onclick="deleteSearch(${i})" style="font-size:11px;padding:3px 6px;border:1px solid var(--border-strong);border-radius:6px;background:none;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text-muted);">✕</button>
+      </div>
+    </div>`).join('');
+  // remove last border
+  const items = list.querySelectorAll('div[style*="border-bottom"]');
+  if(items.length) items[items.length-1].style.borderBottom='none';
+}
+
+function loadSearch(zip){
+  document.getElementById('zipInput').value = zip;
+  searchZip();
+  const cached = getCachedAiResults(zip);
+  if(cached){ aiResults = cached; currentAiZip = zip; renderAiResults(); }
+}
+
+function deleteSearch(i){
+  const saved = JSON.parse(localStorage.getItem('trac_searches_v1')||'[]');
+  saved.splice(i,1);
+  localStorage.setItem('trac_searches_v1', JSON.stringify(saved));
+  renderSavedSearches();
+}
+
+function handleZip(){
+  const v = document.getElementById('zipInput').value.trim();
+  const el = document.getElementById('zipStatus');
+  if(v.length===5 && /^\d{5}$/.test(v)){
+    activeZip=v;
+    const r=getRegionForZip(v);
+    activeRegion = r||'other';
+    const lbl={tampa:'Tampa',hillsborough:'Hillsborough County',stpete:'St. Petersburg',clearwater:'Clearwater',pinellas:'Pinellas County'};
+    const bar = document.getElementById('saveSearchBar');
+    if(r){
+      el.innerHTML=`✓ Showing funders serving <strong style="color:#fff">${lbl[r]||r}</strong> (${v}) &nbsp;<button onclick="clearZip()" style="background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.5);font-size:12px;text-decoration:underline;">Clear</button>`;
+    } else {
+      el.innerHTML=`<span style="color:var(--gold-light)">Zip ${v} not in Tampa Bay region — showing nationwide funders only. <button onclick="clearZip()" style="background:none;border:none;cursor:pointer;color:var(--gold-light);font-size:12px;text-decoration:underline;">Clear</button></span>`;
+    }
+    bar.style.display='flex';
+    const btn = document.getElementById('saveSearchBtn');
+    btn.textContent='★ Save this search';
+    btn.style.color='#e8b95a'; btn.style.borderColor='#c9973a';
+  } else if(v.length===0){ clearZip(); }
+  else { activeZip=''; activeRegion=null; el.innerHTML=''; document.getElementById('saveSearchBar').style.display='none'; }
+  render();
+}
+
+function clearZip(){
+  activeZip=''; activeRegion=null;
+  document.getElementById('zipInput').value='';
+  document.getElementById('zipStatus').innerHTML='';
+  document.getElementById('saveSearchBar').style.display='none';
+  render();
+}
+
+function coverageMatch(f){
+  if(!activeRegion) return true;
+  if(f.coverage==='federal'||f.coverage==='national') return true;
+  if(activeRegion==='other') return false;
+  return REGIONAL_ZIP_KEYS.includes(activeRegion) && f.coverage==='regional';
+}
+
+function setFilter(group, val, btn){
+  const groups = {type:[activeType,()=>{activeType=val; typeBtnActive=btn;}],
+                  tag:[activeTag,()=>{activeTag=val; tagBtnActive=btn;}],
+                  status:[activeStatus,()=>{activeStatus=val; statusBtnActive=btn;}],
+                  cov:[activeCov,()=>{activeCov=val; covBtnActive=btn;}]};
+  const refs = {type:'typeBtnActive', tag:'tagBtnActive', status:'statusBtnActive', cov:'covBtnActive'};
+  const prev = {type:typeBtnActive, tag:tagBtnActive, status:statusBtnActive, cov:covBtnActive};
+
+  if(group==='type'){
+    if(typeBtnActive) typeBtnActive.classList.remove('active');
+    activeType=val; typeBtnActive=btn; btn.classList.add('active');
+  } else {
+    const prevBtn = prev[group];
+    if(prevBtn===btn){ prevBtn.classList.remove('active'); if(group==='tag') activeTag=null; if(group==='status') activeStatus=null; if(group==='cov') activeCov=null; if(group==='tag') tagBtnActive=null; if(group==='status') statusBtnActive=null; if(group==='cov') covBtnActive=null; }
+    else { if(prevBtn) prevBtn.classList.remove('active'); if(group==='tag'){activeTag=val;tagBtnActive=btn;} if(group==='status'){activeStatus=val;statusBtnActive=btn;} if(group==='cov'){activeCov=val;covBtnActive=btn;} btn.classList.add('active'); }
+  }
+  render();
+}
+
+function render(){
+  const q = document.getElementById('kwInput').value.toLowerCase();
+  const sort = document.getElementById('sortSel').value;
+
+  let list = FUNDERS.filter(f=>{
+    const typeOk = activeType==='all'||f.type===activeType;
+    const tagOk  = !activeTag || f.tags.includes(activeTag);
+    const statOk = !activeStatus || getStatus(f)===activeStatus;
+    const covOk  = !activeCov || (activeCov==='national'?(f.coverage==='national'||f.coverage==='federal'):(f.coverage==='regional'));
+    const zipOk  = coverageMatch(f);
+    const qOk    = !q || f.name.toLowerCase().includes(q)||f.desc.toLowerCase().includes(q)||f.tags.some(t=>t.includes(q));
+    return typeOk&&tagOk&&statOk&&covOk&&zipOk&&qOk;
+  });
+
+  if(sort==='name') list.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(sort==='amount') list.sort((a,b)=>(b.amountNum||0)-(a.amountNum||0));
+  else if(sort==='deadline') list.sort((a,b)=>{
+    const da=a.appClose?new Date(a.appClose):new Date('2099-01-01');
+    const db=b.appClose?new Date(b.appClose):new Date('2099-01-01');
+    return da-db;
+  });
+
+  // update counts
+  ['grant','foundation','partner','charity'].forEach(t=>{
+    const el=document.getElementById('cnt-'+t); if(el) el.textContent=FUNDERS.filter(f=>f.type===t).length;
+  });
+  document.getElementById('cnt-all').textContent=FUNDERS.length;
+  document.getElementById('resCnt').textContent=`${list.length} funder${list.length!==1?'s':''} found`;
+
+  const isLocalZip = activeZip.length===5&&activeRegion&&activeRegion!=='other';
+  const typeLabels = {grant:'Grant',foundation:'Foundation',partner:'Local partner',charity:'Charity'};
+
+  const container = document.getElementById('results');
+  if(!list.length){
+    container.innerHTML='<div class="empty"><h3>No results found</h3><p>Try adjusting your filters, search term, or zip code.</p></div>';
+    return;
+  }
+
+  container.innerHTML = list.map(f=>{
+    const bm = bookmarks.includes(f.id);
+    const isLocal = f.coverage==='regional';
+    return `
+    <div class="card${bm?' bookmarked':''}">
+      <div class="card-top">
+        <div class="card-name">${f.name}</div>
+        <div class="card-right">
+          <div class="card-amount">${f.amount}</div>
+          <button class="bm-toggle${bm?' on':''}" onclick="toggleBm(${f.id})" title="${bm?'Remove bookmark':'Save funder'}">★</button>
+        </div>
+      </div>
+      <div class="card-desc">${f.desc}</div>
+      <div class="dates-row">${datePills(f)}</div>
+      <div class="tags-row">
+        <span class="tag tg-${f.type}">${typeLabels[f.type]||f.type}</span>
+        ${f.tags.includes('faith')?'<span class="tag tg-faith">Faith-aligned</span>':''}
+        ${f.tags.includes('camp')?'<span class="tag tg-camp">Camp / outdoor</span>':''}
+        ${f.tags.includes('foster')?'<span class="tag tg-foster">Foster care</span>':''}
+        ${f.tags.includes('atrisk')?'<span class="tag tg-atrisk">At-risk youth</span>':''}
+        ${f.tags.includes('federal')?'<span class="tag tg-federal">Federal</span>':''}
+        ${isLocal&&isLocalZip?'<span class="tag tg-match">Serves your area</span>':''}
+        ${!isLocal?`<span class="tag tg-national">${COV_LABELS[f.coverage]||'Nationwide'}</span>`:'<span class="tag tg-national">Regional / local</span>'}
+      </div>
+      <div class="card-footer">
+        <div class="cov-note">&#127760; ${COV_LABELS[f.coverage]||'Nationwide'}</div>
+        <div class="card-actions">
+          ${f.url?`<a class="btn-s" href="${f.url}" target="_blank" rel="noopener">Visit website</a>`:''}
+          <button class="btn-s pri" onclick="shareFunder(${f.id})">Share &#10148;</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  updateBmCount();
+}
+
+function shareFunder(id){
+  const f=FUNDERS.find(f=>f.id===id); if(!f) return;
+  const subject=encodeURIComponent(`TRAC Funding Opportunity: ${f.name}`);
+  const body=encodeURIComponent(`Hi,\n\nI wanted to share this funding opportunity for Teen Reach Adventure Camp:\n\n${f.name}\nEstimated amount: ${f.amount}\n${f.desc}\n\n${f.url||'No website listed'}\n\nBest,\nTRAC Team`);
+  window.open(`mailto:?subject=${subject}&body=${body}`);
+}
+
+function openExport(){
+  const list=document.getElementById('exportList');
+  if(!bookmarks.length){
+    list.innerHTML='<div style="padding:1rem;font-size:13px;color:#888;font-style:italic;">No saved funders yet. Click ★ on cards to bookmark them first.</div>';
+  } else {
+    list.innerHTML=bookmarks.map(id=>{
+      const f=FUNDERS.find(f=>f.id===id); if(!f) return '';
+      const s=getStatus(f);
+      const dl=f.rolling?'Rolling / ongoing':f.appClose?`Closes ${fmtDate(f.appClose)}`:'See website';
+      return `<div class="exp-item"><strong>${f.name}</strong>Amount: ${f.amount} &middot; Status: ${s.charAt(0).toUpperCase()+s.slice(1)} &middot; ${dl}<br>${f.url||'No website listed'}</div>`;
+    }).join('');
+  }
+  document.getElementById('exportOverlay').classList.add('open');
+}
+function closeExport(){ document.getElementById('exportOverlay').classList.remove('open'); }
+function doCopy(){
+  if(!bookmarks.length) return;
+  const text = bookmarks.map(id=>{
+    const f=FUNDERS.find(f=>f.id===id); if(!f) return '';
+    const dl=f.rolling?'Rolling / ongoing':f.appClose?`Closes ${fmtDate(f.appClose)}`:'See website';
+    return `${f.name}\nAmount: ${f.amount}\nDeadline: ${dl}\nWebsite: ${f.url||'N/A'}\nNotes: ${f.desc}\n`;
+  }).join('\n---\n\n');
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=document.getElementById('copyBtn');
+    btn.textContent='Copied!';
+    setTimeout(()=>btn.textContent='Copy to clipboard',2200);
+  });
+}
+document.getElementById('exportOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeExport();});
+
+render();
+renderSavedSearches();
+</script>
+</body>
+</html>

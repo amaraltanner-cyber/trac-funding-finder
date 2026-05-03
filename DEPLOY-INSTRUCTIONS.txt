@@ -1,0 +1,38 @@
+TRAC FUNDING FINDER — VERCEL DEPLOYMENT
+========================================
+
+STEP 1 — Create a free account
+Go to vercel.com and sign up (free, no credit card needed for hosting)
+
+STEP 2 — Install Vercel CLI (easiest method)
+  Mac: open Terminal and run:  npm i -g vercel
+  Windows: open Command Prompt and run:  npm i -g vercel
+
+  (If you don't have Node.js, download it free at nodejs.org first)
+
+STEP 3 — Deploy
+  In Terminal/Command Prompt, navigate to this folder:
+    cd path/to/trac-vercel
+  Then run:
+    vercel
+  Follow the prompts — say YES to everything, use default settings.
+  It will give you a live URL when done.
+
+STEP 4 — Add your Anthropic API key
+  Go to vercel.com → your project → Settings → Environment Variables
+  Click "Add New"
+  Name:  ANTHROPIC_API_KEY
+  Value: your key from console.anthropic.com (starts with sk-ant-api03-)
+  Click Save
+
+STEP 5 — Redeploy to activate the key
+  Run:  vercel --prod
+
+Your site is live with working AI zip search!
+
+---
+ALTERNATIVE: Deploy via GitHub (no Terminal needed)
+1. Create a free GitHub account at github.com
+2. Create a new repository and upload this folder's files
+3. Go to vercel.com → "Add New Project" → Import from GitHub
+4. Vercel auto-deploys — add the API key in Settings → Environment Variables
